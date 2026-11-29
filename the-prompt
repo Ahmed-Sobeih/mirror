@@ -10,8 +10,8 @@ the governing scope for this experimental profile.
 ## Current checkpoint
 
 The experimental V1 implementation source is
-a6d9e277815ddfecce23cc076e457ec99f243381, tree
-6925c348a286f385caf1201b69353c6423174538. The original worktree was
+42513c6dde47a2e06b2a6330353528b9ada47dc4, tree
+da33306897ca76c3d26413144098e6853c0019a7. The original worktree was
 /workspace/work/mirror when the original environment is available. The previous
 live branch base was 6d6fd0b0f37996f51450e365c2b53d57b912d19a. Its extensive
 historical record is retained in Git and in CURRENT_STATUS.md, MASTER_PLAN.md,
@@ -52,7 +52,7 @@ fast-forward changes to the development branch. Preserve main.
   canonical outcomes and payee/ordered-block permits. This is a distinct
   trust role. Validators check the money and state rules; the supervised
   matching, reviewer selection and scores are protected operator state.
-- Periodic review defaults to 180 days. Three blinded follow-ups must agree to
+- Periodic review defaults to 180 days and is configurable at initialization. Three blinded follow-ups must agree to
   resolve a contradiction. Standing reward multipliers are 110, 105, 100,
   95 and 90 percent. Suspension starts at −3 and proceeds for 3, 6, 9 and
   further 30-day-month intervals after adjudicated errors. Each suspension

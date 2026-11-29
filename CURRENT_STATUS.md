@@ -1,8 +1,8 @@
 # Mirror current status — experimental V1
 
 Updated **2026-11-30**. The experimental profile implementation is
-`a6d9e277815ddfecce23cc076e457ec99f243381`, tree
-`6925c348a286f385caf1201b69353c6423174538`. Read the
+`42513c6dde47a2e06b2a6330353528b9ada47dc4`, tree
+`da33306897ca76c3d26413144098e6853c0019a7`. Read the
 [operator and recovery guide](docs/EXPERIMENTAL_V1.md),
 [encoding contract](docs/EXPERIMENTAL_V1_ENCODING.md),
 [V1 plan](MIRROR_V1_PLAN.md), and [continuation](the-prompt).
@@ -30,14 +30,15 @@ balances after restart.
 
 The accepted release run on Linux 6.18.57 used an AMD EPYC 9V74 x86-64
 environment with five visible vCPUs. Across 43 post-genesis blocks, median
-nonce-search time was 38 µs, maximum observed time was 271 µs, and the largest
-search took 1,362 attempts. The restarted producer's reported VmHWM was
-2,916 KiB. The local run took 35.75 s wall time and 13.92 s user plus 5.11 s
+nonce-search time was 30 µs, maximum observed time was 1,111 µs, and the largest
+search took 1,075 attempts. The restarted producer's reported VmHWM was
+2,796 KiB. The local run took 35.12 s wall time and 13.89 s user plus 5.10 s
 system CPU time across the complete harness and its subprocesses. The timing
 excludes real sensor acquisition and the proof measurements exclude validation
 and persistence. Low-power hardware remains untested.
 
-The existing transport ceilings and historic vectors are preserved. The
+The demo configures a 30-day controlled period. The experimental default is
+180 days. The existing transport ceilings and historic vectors are preserved. The
 focused transport regression and independent profile 2 genesis/permit
 reference check passed. The normal [PR verification checks](https://github.com/Ahmed-Sobeih/mirror/pull/1/checks)
 record the full locked workspace, release, documentation, twelve legacy
@@ -49,6 +50,21 @@ performance, biometric accuracy and independent security review remain open.
 The registry operator has protected plaintext access, and public payout
 amounts can reveal private standing through linkage. The supply formula is
 provisionally additive for this network.
+
+## Next version
+
+1. Define a consented validation protocol and target error rates. Check whether
+   candidate devices export the documented fingerprint and ECG inputs, with
+   stable units, lead, alignment, and quality metadata. Validate conversion
+   against known observations before evaluating recognition.
+2. Collect authorized, representative repeat captures across sessions,
+   devices, and supervisors. Hold out participants and devices during threshold
+   selection. Measure false matches, false nonmatches, inconclusive rates,
+   and an accessibility cohort separately. Include changed-capture repeat
+   enrollment attempts and independent checks for collusion.
+3. Repeat the PoW and whole-node measurements on an actual low-power device.
+   Review operator-key recovery, rotation and privacy against payout linkage
+   before any wider pilot. Permanent currency and governance rules remain open.
 
 ## Historical C2 checkpoint
 
