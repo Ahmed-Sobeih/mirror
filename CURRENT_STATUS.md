@@ -1,4 +1,40 @@
-# Mirror current status — experimental V1
+# Mirror current status
+
+## V1.1 graphical interface
+
+Updated **2026-11-30**. Implementation source
+`127cd85187930989c1e1e36861e99d41f71535f7` adds the loopback-only
+GUI and WSL package to the existing development branch and PR #1. The
+underlying V1 consensus, encrypted-wallet and on-disk network formats
+continue to govern GUI actions.
+
+The controlled Chromium run drove two real Mirror nodes through five
+post-genesis blocks, enrollment and independent assignment, the 10 MRY
+grant, Strong standing, the 105,000-Nusa mining reward and a
+1,234,567-Nusa transfer. It exercised encrypted wallet recovery,
+unavailable nodes, authorization rejection, invalid and stale transfer
+input, duplicate protection, archive backup/restore, and service restart.
+The compatibility run used independent pre-GUI V1 executables to create a
+wallet, stopped node, and private registry. The V1.1 GUI opened and verified
+them, preserved their file checksums during read-only use, and refused
+backup while an external process held the node. Six input/archive boundary
+tests, the focused Rust wallet and registry suites, and the original
+three-node V1 demonstration passed locally.
+
+Package, installation and test evidence are in the
+[achievement report](docs/GUI_ACHIEVEMENT.md),
+[user guide](docs/GUI_USER_GUIDE.md), and
+[PR checks](https://github.com/Ahmed-Sobeih/mirror/pull/1/checks).
+The GUI supports tested Linux use. Native Windows launcher execution and
+the founder-approved trial of the actual persistent WSL setup remain open.
+The [manual Windows steps](docs/GUI_USER_GUIDE.md#manual-windows-acceptance)
+cover drive E, launcher behavior, storage, and live compatibility.
+
+The founder previously reported a successful V1 CLI run on Windows WSL.
+That report is separate from the controlled V1.1 GUI tests. The GUI build
+used disposable credentials and synthetic biometric inputs.
+
+## Retained experimental V1 acceptance
 
 Updated **2026-11-30**. The experimental profile implementation is
 `42513c6dde47a2e06b2a6330353528b9ada47dc4`, tree

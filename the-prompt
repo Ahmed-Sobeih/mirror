@@ -1,79 +1,77 @@
-# Continue Mirror experimental V1
+# Continue Mirror V1.1
 
 Repository: https://github.com/Ahmed-Sobeih/mirror
 Development PR: https://github.com/Ahmed-Sobeih/mirror/pull/1
 Development branch: work/personhood-register-v0.1
-Updated 2026-11-30. Inspect newer live changes before editing. Preserve main,
-runtime files and existing accepted profiles. Use the uploaded founder brief as
-the governing scope for this experimental profile.
+Updated 2026-11-30. Check the actual remote refs, latest PR checks and local
+changes before acting. Preserve main, existing data, wallets, selected network
+pins and the verified development history.
 
 ## Current checkpoint
 
-The experimental V1 implementation source is
-42513c6dde47a2e06b2a6330353528b9ada47dc4, tree
-da33306897ca76c3d26413144098e6853c0019a7. The original worktree was
-/workspace/work/mirror when the original environment is available. The previous
-live branch base was 6d6fd0b0f37996f51450e365c2b53d57b912d19a. Its extensive
-historical record is retained in Git and in CURRENT_STATUS.md, MASTER_PLAN.md,
-NEXT_SESSION.md and docs/DECISIONS.md.
+Verified pre-GUI V1 baseline:
+a590a6484772144ff3eeefdc12af1a09373ee1f3.
 
-The wallet, profile 2 state machine and CLI, private registry, node daemon,
-validated publication, wallet and registry backup, peer sync and operating
-guides are implemented. The release demonstration exercised ten controlled
-unique humans and ten grants, a merge correction, private city and assignment
-workflow, contradiction and split follow-ups, pending accessibility review,
-and periodic scheduling. Three independent nodes agreed after restart at
-height 43. The scope is Linux and controlled experimental inputs.
+V1.1 GUI implementation source:
+127cd85187930989c1e1e36861e99d41f71535f7. The later documentation checkpoint
+records evidence and this handoff. The PR's exact-source CI and artifact
+record publication. The GUI package includes its own revision and SHA-256
+sidecar.
 
-The compatibility gate caught a 32-byte increase in the legacy transport
-ceiling. The follow-up commit restores the frozen cap and the focused test
-passes. The complete gate evidence is tracked by the PR checks and CURRENT_STATUS.md.
-Start future work from the verified live development head. Apply only normal
-fast-forward changes to the development branch. Preserve main.
+V1.1 adds a Python standard-library loopback service, browser application,
+Windows WSL launcher, fixed invocations of the existing Rust tools,
+read-only Rust observation commands, and a pinned-operator private case
+summary. Current assignments, standing, grants, and accepted transactions
+come from the existing chain and registry. Preserve the V1 protocol,
+wallet format and on-disk node/registry formats.
 
-## Active policy and profile
+Chromium on Linux drove two real nodes, four encrypted wallets, a
+disposable network, registry activation, application, directional
+assignments, independent confirmations, a 10 MRY grant, a 5% adjustment,
+a precise transfer, both backup types, restore and restart. An independent
+fixture created by the old V1 tools verified prior on-disk network
+compatibility and read-only file checksums. The real founder network was
+outside the controlled test scope. The original three-node V1 demo and
+focused Rust tests also passed locally.
 
-- Left little finger fingerprint and ECG enter one protected registry across
-  all cities. Physical Ant's Kiss supervision, normalized matching and
-  independent verification determine standard enrollment. Uncertain,
-  conflicting or incomplete evidence stays pending. An accessibility applicant
-  can enter a private three-reviewer route without automatic approval.
-- Confirmed unique population determines the 0.2-MRY allowance per person.
-  Suspension leaves confirmed unique people counted. A confirmed duplicate
-  decreases the current count and leaves earned balances and consumed grant
-  slots intact. Ordinary issuance pauses if cumulative ordinary minting meets
-  or exceeds the revised cap.
-- The first 1,000 confirmed unique humans receive 10 MRY each once, including
-  the founder under the same conditions. The current experimental profile is
-  additive. Grant liability is separately tracked and unavailable for mining.
-  Monetary policy beyond the experiment
-  require separate decisions.
-- One operator attestation key is pinned in the new profile. It authorizes
-  canonical outcomes and payee/ordered-block permits. This is a distinct
-  trust role. Validators check the money and state rules; the supervised
-  matching, reviewer selection and scores are protected operator state.
-- Periodic review defaults to 180 days and is configurable at initialization. Three blinded follow-ups must agree to
-  resolve a contradiction. Standing reward multipliers are 110, 105, 100,
-  95 and 90 percent. Suspension starts at −3 and proceeds for 3, 6, 9 and
-  further 30-day-month intervals after adjudicated errors. Each suspension
-  triggers an independent uniqueness case.
+## Read this first
 
-## Reproduce and finish verification
+- AGENTS.md, CURRENT_STATUS.md, MIRROR_GUI_PLAN.md and MASTER_PLAN.md
+- docs/GUI_USER_GUIDE.md, docs/GUI_SECURITY.md and docs/GUI_ACHIEVEMENT.md
+- MIRROR_VISION.md, docs/DECISIONS.md and docs/EXPERIMENTAL_V1.md
 
-Read AGENTS.md, MIRROR_VISION.md, MIRROR_V1_PLAN.md, CURRENT_STATUS.md,
-docs/DECISIONS.md, docs/EXPERIMENTAL_V1.md, docs/EXPERIMENTAL_V1_ENCODING.md
-and docs/WALLET_V1.md. Keep the existing regression gates and frozen vectors.
+The founder uses Ubuntu WSL on Windows. Their Linux account is mirror.
+The reported existing network is ~/mirror-networks/personal-test, with
+selected node ports 7441 and 7442. The original CLI binaries were in
+~/.cargo/bin and backups were in ~/mirror-backups. The launcher uses the
+configured Ubuntu WSL account and runs package-owned binaries from the
+GUI's private runtime. The user's drive placement and V1 installation
+must be preserved. Earlier manual CLI results came from the founder.
 
-- Rust 1.98.0: cargo +1.98.0 test --workspace --all-targets --locked
-- cargo +1.98.0 test --workspace --doc --locked
-- cargo +1.98.0 test --workspace --release --locked
-- Run the twelve existing reference checks and sixteen examples listed in
-  .github/workflows/rust.yml.
-- cargo +1.98.0 build -p mirror-node --bins --release --locked
-- python3 tools/demo_experimental_v1.py --bin-dir target/release
+## Reproduce V1.1 evidence
 
-Check the latest published PR head and verification results. The first next
-step after the software gates is to define a consented device-validation
-protocol and measurable matching criteria. Then evaluate operator trust and
-recovery, and interoperability and collusion monitoring. Real enrollment, hardware purchases and real-money
-launch require separate authorization.
+- cargo +1.98.0 build -p mirror-node --release --locked --bin mirror-v1 --bin mirror-wallet
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/test_boundaries.py
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/e2e.py --bin-dir target/release
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/compatibility.py --v1-bin-dir PATH_TO_V1_BINARIES
+- python3 tools/package_gui.py --out PATH_TO_NEW_PACKAGE_DIRECTORY
+- Preserve the existing Rust workflow gates in .github/workflows/rust.yml.
+
+The two browser suites use Playwright and Chromium. The runtime app uses
+Python 3.10+ without third-party Python or browser packages.
+
+## Exact next steps
+
+1. Verify the live PR head, the exact checkout tree used in CI, and the
+   package artifact's embedded revision and checksum.
+2. Run the user guide's Windows manual acceptance with a disposable
+   network. Exercise the extracted launcher from a drive-E path with
+   spaces, Windows localhost forwarding, shutdown and reopening.
+3. With separate approval, open the founder's existing stopped store at
+   ~/mirror-networks/personal-test. Compare pins, tips and balances against
+   the trusted CLI records before starting any node or accepting writes.
+
+Real device capture, matching accuracy, unaudited operation and the
+provisional additive monetary profile retain their V1 boundaries. Public
+payouts can still reveal standing by linkage. A wider pilot needs a
+separately approved plan. Do not force-push or merge PR #1 on this basis.
