@@ -325,8 +325,10 @@ fn send_to_provider(
         .set_read_timeout(Some(Duration::from_secs(3)))
         .unwrap();
     client.write_all(&request).unwrap();
-    if half_close {
-        client.shutdown(Shutdown::Write).unwrap();
+    if half_close && let Err(error) = client.shutdown(Shutdown::Write) {
+        // Invalid input may already have triggered the provider's terminal
+        // close. The caller still checks its exact verdict and response bytes.
+        assert_eq!(error.kind(), std::io::ErrorKind::NotConnected);
     }
     let mut response = Vec::new();
     // Rejecting extra queued input may reset the socket, which is an allowed
