@@ -33,6 +33,7 @@ pub enum PowErrorV2 {
     InvalidAttemptBudget { requested: u64, maximum: u64 },
     AttemptsExhausted { attempts: u64 },
     NonceExhausted { attempts: u64 },
+    Cancelled { attempts: u64 },
 }
 
 impl fmt::Display for PowErrorV2 {
@@ -52,6 +53,9 @@ impl fmt::Display for PowErrorV2 {
             ),
             Self::AttemptsExhausted { attempts } => {
                 write!(f, "V2 mining budget exhausted after {attempts} attempts")
+            }
+            Self::Cancelled { attempts } => {
+                write!(f, "V2 mining cancelled after {attempts} attempts")
             }
             Self::NonceExhausted { attempts } => {
                 write!(f, "V2 nonce space exhausted after {attempts} attempts")
@@ -112,6 +116,16 @@ pub fn mine_header_v2(
     expected_bits: u32,
     max_attempts: u64,
 ) -> Result<MineResultV2, PowErrorV2> {
+    mine_header_v2_cancellable(header, expected_bits, max_attempts, || false)
+}
+
+/// Search in one thread, checking the external stop request before each hash.
+pub fn mine_header_v2_cancellable(
+    header: BlockHeaderV2,
+    expected_bits: u32,
+    max_attempts: u64,
+    mut stopped: impl FnMut() -> bool,
+) -> Result<MineResultV2, PowErrorV2> {
     if max_attempts == 0 || max_attempts > MAX_MINING_ATTEMPTS_V2 {
         return Err(PowErrorV2::InvalidAttemptBudget {
             requested: max_attempts,
@@ -121,6 +135,11 @@ pub fn mine_header_v2(
     let target = configured_target(&header, expected_bits)?;
     let mut nonce = header.nonce();
     for attempts in 1..=max_attempts {
+        if stopped() {
+            return Err(PowErrorV2::Cancelled {
+                attempts: attempts - 1,
+            });
+        }
         let candidate = BlockHeaderV2::new(
             header.config_hash(),
             header.height(),

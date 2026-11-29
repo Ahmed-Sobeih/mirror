@@ -1,4 +1,8 @@
-# Next session — MB-04D1
+# Retained C2 handoff and current continuation
+
+Read [the-prompt](the-prompt) and [CURRENT_STATUS.md](CURRENT_STATUS.md) for
+the experimental V1 build and next steps. The MB-04D1 material below is the
+historical plan at the C2 checkpoint.
 
 Updated **2026-11-28**. Checkpoint **MIRROR-MB04C2-001**.
 

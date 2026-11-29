@@ -454,6 +454,7 @@ fn independently_signed_operations_and_actual_anchor_intents_match() {
         let unsigned = match operation {
             Operation::Transfer(value) => value.unsigned_bytes(),
             Operation::Membership(value) => value.unsigned_bytes(),
+            Operation::Experimental(_) => panic!("experimental operation in a frozen synthetic vector"),
         };
         assert_eq!(
             hex(&unsigned),

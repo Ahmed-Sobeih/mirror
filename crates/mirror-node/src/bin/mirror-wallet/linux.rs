@@ -1,14 +1,13 @@
 use std::{
     error::Error,
-    io::{self, IsTerminal, Read, Write},
+    io::{self, Write},
     path::Path,
 };
 
 use mirror_core::{Address, v2::SignedTransferV2, v2::TransferBodyV2};
 use mirror_crypto::{Hash256, Keypair, wallet::WALLET_FILE_LEN};
-use mirror_node::private_files;
+use mirror_node::private_files::{self, password};
 use mirror_personhood::v2::{LimitsV2, OperationHeaderV2};
-use zeroize::Zeroizing;
 
 const USAGE: &str = "\
 mirror-wallet create DEST
@@ -112,22 +111,6 @@ fn print_address(key: &Keypair) {
         Address::from_public_key(&key.public_key()),
         key.public_key()
     );
-}
-
-fn password() -> Result<Zeroizing<Vec<u8>>> {
-    let stdin = io::stdin();
-    if stdin.is_terminal() {
-        return Err("redirect a password to stdin from a secure source".into());
-    }
-    let mut bytes = Zeroizing::new(Vec::with_capacity(258));
-    stdin.lock().take(258).read_to_end(&mut bytes)?;
-    if bytes.last() == Some(&b'\n') {
-        bytes.pop();
-    }
-    if !(8..=256).contains(&bytes.len()) || bytes.contains(&b'\n') {
-        return Err("provide one password containing 8 to 256 bytes".into());
-    }
-    Ok(bytes)
 }
 
 fn hex_32(value: &str) -> Result<[u8; 32]> {

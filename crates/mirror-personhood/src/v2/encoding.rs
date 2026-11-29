@@ -1,14 +1,14 @@
 //! MCF2 unsigned configuration encoding. Decoding is NOT seed authorization.
 use mirror_crypto::{Hash256, PublicKey};
 use super::{BootstrapDescriptor, ConfigError, ConfigParameters, ConfigV2, LimitsV2,
-    TestAllocation, CONFIG_FIXED_LEN, MAX_CONFIG_BYTES};
+    TestAllocation, EXPERIMENTAL_PROFILE_VERSION, CONFIG_FIXED_LEN, MAX_CONFIG_BYTES};
 
 const MAGIC: [u8; 4] = *b"MCF2";
 
 pub(super) fn encode(config: &ConfigV2) -> Vec<u8> {
     // Validated counts are <=1000 seeds and <=65536 allocation entries.
     let mut bytes = Vec::with_capacity(CONFIG_FIXED_LEN
-        + config.bootstrap.len() * 96 + config.allocations.len() * 40);
+        + config.bootstrap.len() * 96 + config.allocations.len() * 40 + config.operator.map_or(0, |_| 32));
     let p = config.parameters;
     bytes.extend_from_slice(&MAGIC);
     bytes.extend_from_slice(&p.format_version.to_le_bytes());
@@ -27,6 +27,9 @@ pub(super) fn encode(config: &ConfigV2) -> Vec<u8> {
     for allocation in &config.allocations {
         bytes.extend_from_slice(&allocation.address);
         bytes.extend_from_slice(&allocation.balance_nusa.to_le_bytes());
+    }
+    if let Some(operator) = config.operator {
+        bytes.extend_from_slice(operator.as_bytes());
     }
     bytes
 }
@@ -66,14 +69,23 @@ pub(super) fn decode(bytes: &[u8]) -> Result<ConfigV2, ConfigError> {
     }
     let account_count = input.u32()?;
     if account_count > limits.max_accounts { return Err(ConfigError::TooManyAllocations); }
-    let account_bytes = account_count as usize * 40;
+    let experimental = parameters.profile_version == EXPERIMENTAL_PROFILE_VERSION;
+    if experimental && account_count != 0 {
+        return Err(ConfigError::UnexpectedExperimentalAllocations);
+    }
+    let account_bytes = account_count as usize * 40 + if experimental { 32 } else { 0 };
     if input.remaining() < account_bytes { return Err(ConfigError::Truncated); }
     if input.remaining() > account_bytes { return Err(ConfigError::TrailingBytes); }
     let mut allocations = Vec::with_capacity(account_count as usize);
     for _ in 0..account_count {
         allocations.push(TestAllocation { address: input.array()?, balance_nusa: input.u64()? });
     }
-    ConfigV2::new(parameters, limits, &bootstrap, &allocations)
+    if experimental {
+        let operator = PublicKey::from_bytes(input.array()?);
+        ConfigV2::new_experimental(parameters, limits, &bootstrap, operator)
+    } else {
+        ConfigV2::new(parameters, limits, &bootstrap, &allocations)
+    }
 }
 
 struct Input<'a> { bytes: &'a [u8], offset: usize }

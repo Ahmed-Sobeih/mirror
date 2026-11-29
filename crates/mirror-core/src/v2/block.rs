@@ -391,7 +391,7 @@ impl BodyBudget {
                 return Err(BlockErrorV2::TooManyMembershipOperations);
             }
         }
-        if operation.kind() == 1 {
+        if matches!(operation.kind(), 1 | 4) {
             self.enrollments = self
                 .enrollments
                 .checked_add(1)

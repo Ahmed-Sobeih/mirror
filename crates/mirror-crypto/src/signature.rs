@@ -121,6 +121,20 @@ pub fn verify_hash(
     hash: &Hash256,
     signature: &SignatureBytes,
 ) -> Result<(), CryptoError> {
+    let verifying_key = checked_verifying_key(public_key)?;
+    let signature = DalekSignature::from_bytes(signature.as_bytes());
+
+    verifying_key
+        .verify_strict(hash.as_bytes(), &signature)
+        .map_err(|_| CryptoError::InvalidSignature)
+}
+
+/// Refuse malformed or weak Ed25519 verification keys.
+pub fn validate_public_key(public_key: &PublicKey) -> Result<(), CryptoError> {
+    checked_verifying_key(public_key).map(|_| ())
+}
+
+fn checked_verifying_key(public_key: &PublicKey) -> Result<VerifyingKey, CryptoError> {
     let verifying_key = VerifyingKey::from_bytes(public_key.as_bytes())
         .map_err(|_| CryptoError::InvalidPublicKey)?;
 
@@ -128,11 +142,7 @@ pub fn verify_hash(
         return Err(CryptoError::WeakPublicKey);
     }
 
-    let signature = DalekSignature::from_bytes(signature.as_bytes());
-
-    verifying_key
-        .verify_strict(hash.as_bytes(), &signature)
-        .map_err(|_| CryptoError::InvalidSignature)
+    Ok(verifying_key)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

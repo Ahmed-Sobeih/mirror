@@ -473,7 +473,11 @@ fn state_weight(chain: &ChainV2) -> Result<u64, PendingPoolErrorV2> {
         weight,
         multiply(4, count_u64(ledger.membership().record_count())?)?,
     )?;
-    add(weight, ledger.membership().retained_approval_count())
+    let weight = add(weight, ledger.membership().retained_approval_count())?;
+    add(
+        weight,
+        count_u64(ledger.experimental().map_or(0, |state| state.state_items()))?,
+    )
 }
 
 fn count_u64(count: usize) -> Result<u64, PendingPoolErrorV2> {

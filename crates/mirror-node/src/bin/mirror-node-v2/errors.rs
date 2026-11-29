@@ -124,6 +124,7 @@ impl From<NodeControlErrorV2> for Failure {
             NodeControlErrorV2::Storage(error) => replacement(error),
             NodeControlErrorV2::Recovery(error) => recovery(error),
             NodeControlErrorV2::ForkChoice(_) => "invalid_branch_comparison",
+            NodeControlErrorV2::Block(_) => "invalid_local_block",
         })
     }
 }

@@ -8,7 +8,14 @@ historical assumptions in this roadmap for the new experimental profile. See the
 Mirror is a Rust development blockchain exploring human-based participation.
 **It is not a public mainnet, a deployed proof-of-humanity system, or real money.**
 
-## Roadmap and continuation
+## Experimental V1
+
+Build and run the Linux node, wallet, and protected enrollment demonstration
+with the [operator guide](docs/EXPERIMENTAL_V1.md). The fresh profile uses a
+provisional additive supply rule and supports the integrated controlled
+workflow. [CURRENT_STATUS.md](CURRENT_STATUS.md) tracks verified delivery.
+
+## Historical roadmap and continuation
 
 [MASTER_PLAN.md](MASTER_PLAN.md) tracks the route from the Rust development chain
 to an integrated blockchain/enrollment stack ready for
@@ -55,12 +62,12 @@ optional exact FIFO evaluation against one clean owned accepted chain.
 Current source, required-gate and CI acceptance are recorded separately
 in [CURRENT_STATUS.md](CURRENT_STATUS.md) and [MASTER_PLAN.md](MASTER_PLAN.md).
 
-Next is **MB-04D1: local wallet and signing boundary**, beginning with design
+At the retained C2 checkpoint, the next design increment was **MB-04D1: local wallet and signing boundary**, beginning with design
 for fresh keys, explicit network/intent binding, protected local storage and
 backup/recovery. Retained pool integration, persistence/gossip, discovery,
 indefinite operation and wider APIs remain unfinished.
 
-## Current direction
+## Historical profile direction
 
 - One eligible human, not hardware speed or wealth, is the intended unit of
   consensus participation. The existing easy-PoW/longest-chain devnet is a

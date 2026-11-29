@@ -1,14 +1,15 @@
 //! Immutable, validated configuration and proof-checked bootstrap for synthetic V2.
 //! No genesis is mined, no registry is activated and no currency is issued here.
 use std::{collections::BTreeSet, fmt};
-use mirror_crypto::{sha256d, verify_hash, CryptoError, Hash256, Keypair, PublicKey, SignatureBytes};
+use mirror_crypto::{sha256d, validate_public_key, verify_hash, CryptoError, Hash256, Keypair, PublicKey, SignatureBytes};
 use super::{encoding, LimitsV2};
 
 pub const CONFIG_VERSION: u16 = 2;
 pub const SYNTHETIC_PROFILE_VERSION: u16 = 1;
+pub const EXPERIMENTAL_PROFILE_VERSION: u16 = 2;
 pub const MAX_APPROVAL_THRESHOLD: u16 = 64;
 pub const CONFIG_FIXED_LEN: usize = 150;
-pub const MAX_CONFIG_BYTES: usize = CONFIG_FIXED_LEN + 1_000 * 96 + 65_536 * 40;
+pub const MAX_CONFIG_BYTES: usize = CONFIG_FIXED_LEN + 1_000 * 96 + 65_536 * 40 + 32;
 
 /// Construction input, never an already-validated configuration or peer authority.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,7 +26,9 @@ pub struct ConfigParameters {
 impl ConfigParameters {
     pub(super) fn validate(&self) -> Result<(), ConfigError> {
         if self.format_version != CONFIG_VERSION { return Err(ConfigError::UnsupportedVersion); }
-        if self.profile_version != SYNTHETIC_PROFILE_VERSION { return Err(ConfigError::UnsupportedProfile); }
+        if !matches!(self.profile_version, SYNTHETIC_PROFILE_VERSION | EXPERIMENTAL_PROFILE_VERSION) {
+            return Err(ConfigError::UnsupportedProfile);
+        }
         if self.network == Hash256::default() || self.evidence_profile == Hash256::default() {
             return Err(ConfigError::ZeroDomain);
         }
@@ -79,6 +82,7 @@ pub struct ConfigV2 {
     pub(super) limits: LimitsV2,
     pub(super) bootstrap: Vec<BootstrapDescriptor>,
     pub(super) allocations: Vec<TestAllocation>,
+    pub(super) operator: Option<PublicKey>,
     context: Hash256,
     initial_test_supply: u64,
 }
@@ -86,6 +90,34 @@ pub struct ConfigV2 {
 impl ConfigV2 {
     pub fn new(parameters: ConfigParameters, limits: LimitsV2,
         bootstrap: &[BootstrapDescriptor], allocations: &[TestAllocation]) -> Result<Self, ConfigError> {
+        if parameters.profile_version != SYNTHETIC_PROFILE_VERSION {
+            return Err(ConfigError::UnsupportedProfile);
+        }
+        Self::build(parameters, limits, bootstrap, allocations, None)
+    }
+
+    pub fn new_experimental(
+        parameters: ConfigParameters,
+        limits: LimitsV2,
+        bootstrap: &[BootstrapDescriptor],
+        operator: PublicKey,
+    ) -> Result<Self, ConfigError> {
+        if parameters.profile_version != EXPERIMENTAL_PROFILE_VERSION {
+            return Err(ConfigError::UnsupportedProfile);
+        }
+        if validate_public_key(&operator).is_err() || bootstrap.iter().any(|seed| seed.public_key == operator) {
+            return Err(ConfigError::InvalidOperator);
+        }
+        Self::build(parameters, limits, bootstrap, &[], Some(operator))
+    }
+
+    fn build(
+        parameters: ConfigParameters,
+        limits: LimitsV2,
+        bootstrap: &[BootstrapDescriptor],
+        allocations: &[TestAllocation],
+        operator: Option<PublicKey>,
+    ) -> Result<Self, ConfigError> {
         parameters.validate()?;
         limits.validate()?;
         // Counts are checked before any input-sized cloning/set allocation.
@@ -116,7 +148,7 @@ impl ConfigV2 {
                 .ok_or(ConfigError::SupplyOverflow)?;
         }
         let mut config = Self { parameters, limits, bootstrap: bootstrap.to_vec(),
-            allocations: allocations.to_vec(), context: Hash256::default(), initial_test_supply };
+            allocations: allocations.to_vec(), operator, context: Hash256::default(), initial_test_supply };
         let mut preimage = b"MIRROR_CONFIG_V2".to_vec();
         preimage.extend_from_slice(&config.encode());
         config.context = sha256d(&preimage);
@@ -125,6 +157,7 @@ impl ConfigV2 {
 
     pub const fn parameters(&self) -> ConfigParameters { self.parameters }
     pub const fn limits(&self) -> &LimitsV2 { &self.limits }
+    pub const fn experimental_operator(&self) -> Option<PublicKey> { self.operator }
     pub const fn context(&self) -> Hash256 { self.context }
     pub const fn initial_test_supply(&self) -> u64 { self.initial_test_supply }
     pub fn bootstrap(&self) -> &[BootstrapDescriptor] { &self.bootstrap }
@@ -190,7 +223,7 @@ impl VerifiedSeed {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConfigError {
-    UnsupportedVersion, UnsupportedProfile, ZeroDomain, InvalidThreshold,
+    UnsupportedVersion, UnsupportedProfile, InvalidOperator, UnexpectedExperimentalAllocations, ZeroDomain, InvalidThreshold,
     InvalidPowTarget, InvalidLimits, InvalidBootstrapCount, TooManyAllocations,
     ZeroCommitment, DuplicateKey, DuplicateNonce, DuplicateEvidence,
     AllocationsNotStrictlySorted, SupplyOverflow, InvalidMagic, Truncated,

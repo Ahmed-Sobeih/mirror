@@ -6,6 +6,7 @@
 //! acceptance remains MB-02C. All legacy types and wire encodings are unchanged.
 
 pub mod block;
+pub mod experimental;
 pub mod operation;
 
 pub use block::{

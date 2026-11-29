@@ -389,6 +389,7 @@ fn independent_config_addresses_and_signed_operation_vectors() {
         let unsigned = match operation {
             Operation::Transfer(transfer) => transfer.unsigned_bytes(),
             Operation::Membership(member) => member.unsigned_bytes(),
+            Operation::Experimental(_) => panic!("experimental operation in a frozen synthetic vector"),
         };
         assert_eq!(
             hex(&unsigned),

@@ -5,6 +5,9 @@
 //! to members. A staged ledger is not an accepted block: the trusted integration
 //! layer still has to validate the actual header, genesis, work and claimed roots.
 
+pub mod experimental;
+
+use experimental::ExperimentalState;
 use std::{collections::BTreeMap, fmt};
 
 use mirror_core::{
@@ -47,6 +50,7 @@ impl AccountV2 {
 struct AccountsStateV2 {
     accounts: BTreeMap<Address, AccountV2>,
     initial_test_supply: u64,
+    issued: u64,
 }
 
 impl AccountsStateV2 {
@@ -69,6 +73,7 @@ impl AccountsStateV2 {
         let state = Self {
             accounts,
             initial_test_supply: config.initial_test_supply(),
+            issued: 0,
         };
         state.check_invariants(config)?;
         Ok(state)
@@ -93,9 +98,13 @@ impl AccountsStateV2 {
                 .checked_add(account.balance)
                 .ok_or(LedgerErrorV2::BalanceSumOverflow)
         })?;
-        if total != self.initial_test_supply {
+        let expected = self
+            .initial_test_supply
+            .checked_add(self.issued)
+            .ok_or(LedgerErrorV2::BalanceSumOverflow)?;
+        if total != expected {
             return Err(LedgerErrorV2::SupplyMismatch {
-                expected: self.initial_test_supply,
+                expected,
                 got: total,
             });
         }
@@ -171,6 +180,30 @@ impl AccountsStateV2 {
         Ok(())
     }
 
+    fn credit_issue(
+        &mut self,
+        config: &ConfigV2,
+        address: Address,
+        amount: u64,
+    ) -> Result<(), LedgerOperationErrorV2> {
+        if !self.accounts.contains_key(&address)
+            && self.accounts.len() >= config.limits().max_accounts as usize
+        {
+            return Err(LedgerOperationErrorV2::AccountLimit);
+        }
+        let mut account = self.account(address);
+        account.balance = account
+            .balance
+            .checked_add(amount)
+            .ok_or(LedgerOperationErrorV2::RecipientBalanceOverflow)?;
+        self.issued = self
+            .issued
+            .checked_add(amount)
+            .ok_or(LedgerOperationErrorV2::ExperimentalArithmetic)?;
+        self.accounts.insert(address, account);
+        Ok(())
+    }
+
     fn account_bytes(&self, config: &ConfigV2) -> Result<Vec<u8>, LedgerErrorV2> {
         self.check_invariants(config)?;
         let count =
@@ -214,18 +247,41 @@ impl AccountsStateV2 {
 pub struct LedgerV2 {
     accounts: AccountsStateV2,
     membership: MembershipRegistryV2,
+    experimental: Option<ExperimentalState>,
 }
 
 impl LedgerV2 {
     /// Stage configuration's explicit synthetic allocations and proof-checked
     /// membership seeds. This creates neither mining rewards nor founder funds.
     pub fn bootstrap(bootstrap: &VerifiedBootstrap) -> Result<StagedLedgerV2, LedgerErrorV2> {
-        let accounts = AccountsStateV2::from_config(bootstrap.config())?;
+        let config = bootstrap.config();
+        let mut accounts = AccountsStateV2::from_config(config)?;
+        let mut experimental = config
+            .experimental_operator()
+            .map(|_| ExperimentalState::default());
+        if let Some(state) = &mut experimental {
+            for (index, seed) in bootstrap.seeds().iter().enumerate() {
+                state
+                    .confirm(
+                        config,
+                        &mut accounts,
+                        seed.id(),
+                        Address::from_public_key(&seed.public_key()),
+                    )
+                    .map_err(|error| LedgerErrorV2::Operation {
+                        index: index as u32,
+                        error,
+                    })?;
+            }
+            state.check_invariants(accounts.issued)?;
+            accounts.check_invariants(config)?;
+        }
         let membership =
             MembershipRegistryV2::bootstrap(bootstrap).map_err(LedgerErrorV2::Membership)?;
         Ok(StagedLedgerV2 {
             accounts,
             membership,
+            experimental,
         })
     }
 
@@ -248,7 +304,7 @@ impl LedgerV2 {
             .iter()
             .enumerate()
             .filter_map(|(index, operation)| match operation {
-                SignedOperationV2::Transfer(_) => None,
+                SignedOperationV2::Transfer(_) | SignedOperationV2::Experimental(_) => None,
                 SignedOperationV2::Membership(operation) => Some((index as u32, *operation)),
             })
             .collect();
@@ -257,6 +313,7 @@ impl LedgerV2 {
             .begin_indexed_block(parent, count, &membership_operations)
             .map_err(LedgerErrorV2::Membership)?;
         let mut accounts = self.accounts.clone();
+        let mut experimental = self.experimental.clone();
 
         for (index, operation) in operations.iter().enumerate() {
             let index = index as u32; // Full-body preflight established count <= u32::MAX.
@@ -272,7 +329,34 @@ impl LedgerV2 {
                         .apply_transfer(self.config(), transfer)
                         .map_err(|error| LedgerErrorV2::Operation { index, error })?;
                 }
+                SignedOperationV2::Experimental(operation) => {
+                    let error_at = |error| LedgerErrorV2::Operation { index, error };
+                    let state = experimental
+                        .as_mut()
+                        .ok_or_else(|| error_at(LedgerOperationErrorV2::ExperimentalProfile))?;
+                    operation
+                        .validate_for_parent(self.config(), parent)
+                        .map_err(|error| {
+                            error_at(LedgerOperationErrorV2::ExperimentalAuthorization(error))
+                        })?;
+                    state
+                        .apply(
+                            self.config(),
+                            &mut accounts,
+                            operation.header().actor_sequence,
+                            operation.action(),
+                            &operations[..index as usize],
+                            index as usize + 1 == operations.len(),
+                        )
+                        .map_err(error_at)?;
+                }
                 SignedOperationV2::Membership(_) => {
+                    if experimental.is_some() {
+                        return Err(LedgerErrorV2::Operation {
+                            index,
+                            error: LedgerOperationErrorV2::ExperimentalProfile,
+                        });
+                    }
                     membership =
                         membership
                             .apply_next(index)
@@ -285,9 +369,13 @@ impl LedgerV2 {
         }
         let membership = membership.finish().map_err(LedgerErrorV2::Membership)?;
         accounts.check_invariants(self.config())?;
+        if let Some(state) = &experimental {
+            state.check_invariants(accounts.issued)?;
+        }
         Ok(StagedLedgerV2 {
             accounts,
             membership,
+            experimental,
         })
     }
 
@@ -336,12 +424,18 @@ impl LedgerV2 {
         self.accounts.accounts_root(self.config())
     }
 
+    pub const fn experimental(&self) -> Option<&ExperimentalState> {
+        self.experimental.as_ref()
+    }
+
     pub fn economics_root(&self) -> Hash256 {
-        self.accounts.economics_root()
+        self.experimental
+            .as_ref()
+            .map_or_else(|| self.accounts.economics_root(), ExperimentalState::root)
     }
 
     pub fn root(&self) -> Result<Hash256, LedgerErrorV2> {
-        combined_root(&self.accounts, self.membership())
+        combined_root(&self.accounts, self.membership(), self.economics_root())
     }
 }
 
@@ -351,6 +445,7 @@ impl LedgerV2 {
 pub struct StagedLedgerV2 {
     accounts: AccountsStateV2,
     membership: StagedMembershipStateV2,
+    experimental: Option<ExperimentalState>,
 }
 
 impl StagedLedgerV2 {
@@ -394,12 +489,18 @@ impl StagedLedgerV2 {
         self.accounts.accounts_root(self.config())
     }
 
+    pub const fn experimental(&self) -> Option<&ExperimentalState> {
+        self.experimental.as_ref()
+    }
+
     pub fn economics_root(&self) -> Hash256 {
-        self.accounts.economics_root()
+        self.experimental
+            .as_ref()
+            .map_or_else(|| self.accounts.economics_root(), ExperimentalState::root)
     }
 
     pub fn root(&self) -> Result<Hash256, LedgerErrorV2> {
-        combined_root(&self.accounts, self.membership())
+        combined_root(&self.accounts, self.membership(), self.economics_root())
     }
 
     /// TRUSTED CALLER BOUNDARY. This does not validate a block hash, work, header,
@@ -409,6 +510,7 @@ impl StagedLedgerV2 {
         LedgerV2 {
             accounts: self.accounts,
             membership: self.membership.bind_to_validated_block(block_hash),
+            experimental: self.experimental,
         }
     }
 }
@@ -430,10 +532,10 @@ fn domain_hash(domain: &[u8], bytes: &[u8]) -> Result<Hash256, LedgerErrorV2> {
 fn combined_root(
     accounts: &AccountsStateV2,
     membership: &MembershipStateV2,
+    economics_root: Hash256,
 ) -> Result<Hash256, LedgerErrorV2> {
     let accounts_root = accounts.accounts_root(membership.config())?;
     let membership_root = membership.root().map_err(LedgerErrorV2::MembershipCodec)?;
-    let economics_root = accounts.economics_root();
     let mut bytes = [0; LEDGER_DOMAIN.len() + 32 + 8 + 32 + 32 + 32];
     let mut position = LEDGER_DOMAIN.len();
     bytes[..position].copy_from_slice(LEDGER_DOMAIN);
@@ -459,6 +561,17 @@ pub enum LedgerOperationErrorV2 {
     InsufficientBalance { available: u64, required: u64 },
     RecipientBalanceOverflow,
     AccountLimit,
+    ExperimentalAuthorization(TransferErrorV2),
+    ExperimentalProfile,
+    ExperimentalCapacity,
+    ExperimentalIdentity,
+    ExperimentalPayout,
+    ExperimentalCheckpoint,
+    ExperimentalSequence,
+    ExperimentalArithmetic,
+    ExperimentalMiningPermit,
+    ExperimentalOperations(BlockErrorV2),
+    ExperimentalReward,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -472,6 +585,7 @@ pub enum LedgerErrorV2 {
     MembershipCodec(StateCodecErrorV2),
     AccountLimit,
     BalanceSumOverflow,
+    ExperimentalInvariant,
     SupplyMismatch {
         expected: u64,
         got: u64,
@@ -489,7 +603,8 @@ impl fmt::Display for LedgerOperationErrorV2 {
 impl std::error::Error for LedgerOperationErrorV2 {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::Transfer(error) => Some(error),
+            Self::Transfer(error) | Self::ExperimentalAuthorization(error) => Some(error),
+            Self::ExperimentalOperations(error) => Some(error),
             Self::Membership(error) => Some(error),
             _ => None,
         }

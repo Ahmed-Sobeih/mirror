@@ -2440,6 +2440,8 @@ their monetary population unit. The experiment pauses issuing them mining permit
 Work can be found by any device acting for the authorized payee. It does not
 create further identities, grant claims or mining permits.
 
+See the [operator guide](EXPERIMENTAL_V1.md) and [encoding contract](EXPERIMENTAL_V1_ENCODING.md).
+
 The time used for the private experimental workflow is explicit monotonic
 seconds; a month means 30 days for suspension durations. The intended periodic
 review interval is 180 days. Three independent concordant follow-ups resolve

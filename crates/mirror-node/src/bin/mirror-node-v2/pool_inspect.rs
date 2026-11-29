@@ -281,7 +281,20 @@ fn ledger_error(error: LedgerErrorV2, count: usize) -> Result<Evaluation, Failur
                 | LedgerOperationErrorV2::AccountSequenceOverflow
                 | LedgerOperationErrorV2::InsufficientBalance { .. }
                 | LedgerOperationErrorV2::RecipientBalanceOverflow
-                | LedgerOperationErrorV2::AccountLimit => {}
+                | LedgerOperationErrorV2::AccountLimit
+                | LedgerOperationErrorV2::ExperimentalAuthorization(_)
+                | LedgerOperationErrorV2::ExperimentalProfile
+                | LedgerOperationErrorV2::ExperimentalCapacity
+                | LedgerOperationErrorV2::ExperimentalIdentity
+                | LedgerOperationErrorV2::ExperimentalPayout
+                | LedgerOperationErrorV2::ExperimentalCheckpoint
+                | LedgerOperationErrorV2::ExperimentalSequence
+                | LedgerOperationErrorV2::ExperimentalMiningPermit
+                | LedgerOperationErrorV2::ExperimentalOperations(_)
+                | LedgerOperationErrorV2::ExperimentalReward => {}
+                LedgerOperationErrorV2::ExperimentalArithmetic => {
+                    return Err(Failure::new("arithmetic_overflow"));
+                }
             }
             blocked(BlockedReason::Ledger, Some(index), count)
         }
@@ -290,7 +303,9 @@ fn ledger_error(error: LedgerErrorV2, count: usize) -> Result<Evaluation, Failur
         LedgerErrorV2::BalanceSumOverflow | LedgerErrorV2::LengthOverflow => {
             Err(Failure::new("arithmetic_overflow"))
         }
-        LedgerErrorV2::SupplyMismatch { .. } => Err(Failure::new("pool_invariant")),
+        LedgerErrorV2::SupplyMismatch { .. } | LedgerErrorV2::ExperimentalInvariant => {
+            Err(Failure::new("pool_invariant"))
+        }
         LedgerErrorV2::AllocationFailed => Err(Failure::new("allocation_failed")),
     }
 }

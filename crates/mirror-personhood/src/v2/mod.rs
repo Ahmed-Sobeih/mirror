@@ -10,7 +10,7 @@ pub mod state;
 
 pub use config::{
     BootstrapDescriptor, CONFIG_FIXED_LEN, CONFIG_VERSION, ConfigError, ConfigParameters, ConfigV2,
-    MAX_APPROVAL_THRESHOLD, MAX_CONFIG_BYTES, SYNTHETIC_PROFILE_VERSION, TestAllocation,
+    EXPERIMENTAL_PROFILE_VERSION, MAX_APPROVAL_THRESHOLD, MAX_CONFIG_BYTES, SYNTHETIC_PROFILE_VERSION, TestAllocation,
     VerifiedBootstrap, VerifiedSeed,
 };
 pub use limits::LimitsV2;

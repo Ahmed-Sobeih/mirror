@@ -19,8 +19,8 @@ use std::fmt;
 
 use mirror_consensus::v2::{PowErrorV2, validate_header_pow_v2};
 use mirror_core::v2::{
-    BLOCK_VERSION_V2, BlockErrorV2, BlockHeaderV2, BlockV2, SignedOperationV2, operations_root_v2,
-    validate_operation_limits_v2,
+    BLOCK_VERSION_V2, BlockErrorV2, BlockHeaderV2, BlockV2, SignedOperationV2,
+    experimental::ExperimentalAction, operations_root_v2, validate_operation_limits_v2,
 };
 use mirror_crypto::Hash256;
 use mirror_personhood::v2::{ConfigV2, MembershipActionV2, ParentChainViewV2, VerifiedBootstrap};
@@ -126,6 +126,7 @@ impl ChainV2 {
             return Err(ChainErrorV2::WrongParent);
         }
         self.check_timestamp(block.header().timestamp())?;
+        self.check_mining_permit(block.operations())?;
         validate_header_pow_v2(block.header(), self.config().parameters().pow_bits)?;
         check_operations_root(self.config(), &block)?;
         let staged = self.ledger.stage_operations(self, block.operations())?;
@@ -161,6 +162,7 @@ impl ChainV2 {
             .checked_add(1)
             .ok_or(ChainErrorV2::HeightOverflow)?;
         self.check_timestamp(timestamp)?;
+        self.check_mining_permit(operations)?;
         let staged = self.ledger.stage_operations(self, operations)?;
         let header = BlockHeaderV2::new(
             self.config().context(),
@@ -315,6 +317,16 @@ impl ChainV2 {
         Ok(())
     }
 
+    fn check_mining_permit(&self, operations: &[SignedOperationV2]) -> Result<(), ChainErrorV2> {
+        if self.config().experimental_operator().is_some()
+            && !matches!(operations.last(), Some(SignedOperationV2::Experimental(operation))
+                if matches!(operation.action(), ExperimentalAction::Mine { .. }))
+        {
+            return Err(ChainErrorV2::MissingMiningPermit);
+        }
+        Ok(())
+    }
+
     /// Charge config seed/allocation entries, current accounts, membership
     /// records and retained approvals, plus one potential item per incoming
     /// transfer/enrollment/approval. Withdrawals add no incoming item. This is
@@ -334,6 +346,9 @@ impl ChainV2 {
         for items in [
             self.ledger.account_count(),
             self.ledger.membership().record_count(),
+            self.ledger
+                .experimental()
+                .map_or(0, |state| state.state_items()),
             incoming,
         ] {
             charge = charge
@@ -533,6 +548,7 @@ pub enum ChainErrorV2 {
     WrongGenesisHash,
     WrongOperationsRoot,
     WrongLedgerRoot,
+    MissingMiningPermit,
     HeightOverflow,
     EmptyHistory,
     TooManyBlocks,

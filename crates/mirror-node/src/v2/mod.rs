@@ -21,8 +21,9 @@ use std::{
 };
 
 use mirror_chain::v2::{
-    ChainV2, ForkChoiceErrorV2, ForkChoiceV2, ManifestIdentityV2, compare_branches_v2,
+    ChainErrorV2, ChainV2, ForkChoiceErrorV2, ForkChoiceV2, ManifestIdentityV2, compare_branches_v2,
 };
+use mirror_core::v2::BlockV2;
 use mirror_network::v2::ReceivedCandidateV2;
 use mirror_storage::v2::{
     ReplacementCheckpointV2, ReplacementRecoveryActionV2, ReplacementRecoveryErrorV2,
@@ -223,13 +224,32 @@ impl NodeControlV2 {
     }
 
     fn adopt_inner(
-        mut self,
+        self,
         received: ReceivedCandidateV2,
+        after: impl FnMut(ControlBoundaryV2) -> Result<(), NodeControlErrorV2>,
+    ) -> Result<NodeAdoptionOutcomeV2, NodeControlErrorV2> {
+        self.publish_candidate(received.into_chain(), after)
+    }
+
+    /// Validate the exact mined child and publish it through the same durable
+    /// two-history intent used for an accepted peer candidate.
+    pub fn publish_local(
+        self,
+        block: BlockV2,
+    ) -> Result<NodeAdoptionOutcomeV2, NodeControlErrorV2> {
+        let mut candidate = self.store.chain()?.clone();
+        candidate.append(block).map_err(NodeControlErrorV2::Block)?;
+        self.publish_candidate(candidate, |_| Ok(()))
+    }
+
+    fn publish_candidate(
+        mut self,
+        candidate: ChainV2,
         mut after: impl FnMut(ControlBoundaryV2) -> Result<(), NodeControlErrorV2>,
     ) -> Result<NodeAdoptionOutcomeV2, NodeControlErrorV2> {
         let previous = self.confirmed.checkpoint();
         verify_store_record(&self.store, &self.confirmed)?;
-        let comparison = compare_branches_v2(self.identity, self.store.chain()?, received.chain())?;
+        let comparison = compare_branches_v2(self.identity, self.store.chain()?, &candidate)?;
         if comparison.choice() == ForkChoiceV2::KeepCurrent {
             return Ok(NodeAdoptionOutcomeV2 {
                 control: self,
@@ -244,7 +264,7 @@ impl NodeControlV2 {
             self.identity,
             previous,
             self.store.chain()?.clone(),
-            received.into_chain(),
+            candidate,
         )?;
         if intent.old_record() != &self.confirmed {
             return Err(NodeControlErrorV2::ChangedControl);
@@ -807,6 +827,7 @@ pub enum NodeControlErrorV2 {
     Storage(ReplacementStorageErrorV2),
     Recovery(ReplacementRecoveryErrorV2),
     ForkChoice(ForkChoiceErrorV2),
+    Block(ChainErrorV2),
 }
 
 impl fmt::Display for NodeControlErrorV2 {
@@ -838,6 +859,7 @@ impl fmt::Display for NodeControlErrorV2 {
             Self::Storage(error) => write!(f, "selected store: {error}"),
             Self::Recovery(error) => write!(f, "explicit storage recovery: {error}"),
             Self::ForkChoice(error) => write!(f, "accepted branch comparison: {error}"),
+            Self::Block(error) => write!(f, "local block rejected: {error}"),
         }
     }
 }
