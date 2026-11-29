@@ -9,7 +9,7 @@ pub const SYNTHETIC_PROFILE_VERSION: u16 = 1;
 pub const EXPERIMENTAL_PROFILE_VERSION: u16 = 2;
 pub const MAX_APPROVAL_THRESHOLD: u16 = 64;
 pub const CONFIG_FIXED_LEN: usize = 150;
-pub const MAX_CONFIG_BYTES: usize = CONFIG_FIXED_LEN + 1_000 * 96 + 65_536 * 40 + 32;
+pub const MAX_CONFIG_BYTES: usize = CONFIG_FIXED_LEN + 1_000 * 96 + 65_536 * 40;
 
 /// Construction input, never an already-validated configuration or peer authority.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
