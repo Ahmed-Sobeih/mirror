@@ -1,4 +1,58 @@
-# Mirror current status — MIRROR-MB04C2-001
+# Mirror current status — experimental V1
+
+Updated **2026-11-30**. The experimental profile implementation is
+`a6d9e277815ddfecce23cc076e457ec99f243381`, tree
+`6925c348a286f385caf1201b69353c6423174538`. Read the
+[operator and recovery guide](docs/EXPERIMENTAL_V1.md),
+[encoding contract](docs/EXPERIMENTAL_V1_ENCODING.md),
+[V1 plan](MIRROR_V1_PLAN.md), and [continuation](the-prompt).
+
+The Rust workflow includes protected wallet generation, signing, backup and
+restore, canonical grants and ordinary issuance, bounded pending batches,
+cancellable proof of work, durable local publication, explicit peer sync and
+recovery, and private verifier operations bound to canonical commitments.
+
+## Controlled acceptance evidence
+
+The exact source above built with Rust 1.98.0 and locked dependencies.
+The integrated Linux release run reached height 43 on three independent
+node processes and data directories. It produced matching tips and confirmed
+balances after restart.
+
+| Workflow | Verified evidence |
+| --- | --- |
+| Install, fresh network and transfer | Three-process demonstration. Fresh credentials, encrypted wallet backup and restore, independent pins, confirmed transaction, replay and overspending refusal. |
+| Validation and reorganization | Profile tests reject invalid signatures, missing or changed permits, unauthorized issuance and a wrong ledger root with valid work. Replaying a preferred fork selects grants, balances and the private checkpoint together. |
+| Grants and issuance limits | Ten controlled humans and ten 10-MRY grants in the demo. Ledger tests cover the 1,000th and 1,001st confirmations, retained claims, excessive issuance, its pause and resumption, transfers during the pause and standing reward arithmetic. |
+| Enrollment and private review | Controlled repeat capture under a new wallet, distinct captures, conflicting and missing evidence, party city moves, random directional assignments and unavailable local reviewers. The demo confirmed a duplicate correction, retained the original balance and left consumed slots intact. |
+| Disputes and suspension | The demo exercises independent three-vote resolution and a split case with no scoring. Controlled-clock tests cover 3/6/9-month suspensions, new uniqueness reviews, and reputation recovery. |
+| Private status and backup | The demo excludes private fields from public process logs and reopens a backup under the selected checkpoint. A fork test returns the appropriate protected private state after restart and rejects stale signed requests. |
+
+The accepted release run on Linux 6.18.57 used an AMD EPYC 9V74 x86-64
+environment with five visible vCPUs. Across 43 post-genesis blocks, median
+nonce-search time was 38 µs, maximum observed time was 271 µs, and the largest
+search took 1,362 attempts. The restarted producer's reported VmHWM was
+2,916 KiB. The local run took 35.75 s wall time and 13.92 s user plus 5.11 s
+system CPU time across the complete harness and its subprocesses. The timing
+excludes real sensor acquisition and the proof measurements exclude validation
+and persistence. Low-power hardware remains untested.
+
+The existing transport ceilings and historic vectors are preserved. The
+focused transport regression and independent profile 2 genesis/permit
+reference check passed. The normal [PR verification checks](https://github.com/Ahmed-Sobeih/mirror/pull/1/checks)
+record the full locked workspace, release, documentation, twelve legacy
+reference, and sixteen example gates. Branch and check results are evaluated
+at the published head.
+
+Software testing uses controlled inputs. Device interoperability, field
+performance, biometric accuracy and independent security review remain open.
+The registry operator has protected plaintext access, and public payout
+amounts can reveal private standing through linkage. The supply formula is
+provisionally additive for this network.
+
+## Historical C2 checkpoint
+
+### MIRROR-MB04C2-001
 
 Updated **2026-11-28**. Read the active branch; an older main or chat checkpoint
 does not override newer verified work.
