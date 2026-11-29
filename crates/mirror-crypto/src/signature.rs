@@ -3,6 +3,7 @@ use core::fmt;
 use ed25519_dalek::{Signature as DalekSignature, Signer, SigningKey, VerifyingKey};
 
 use crate::Hash256;
+use zeroize::Zeroizing;
 
 pub const PUBLIC_KEY_LEN: usize = 32;
 pub const SIGNATURE_LEN: usize = 64;
@@ -86,11 +87,9 @@ pub struct Keypair {
 impl Keypair {
     /// Generate a new keypair using the operating system CSPRNG.
     pub fn generate() -> Result<Self, CryptoError> {
-        let mut secret = [0u8; 32];
-
-        getrandom::fill(&mut secret).map_err(|_| CryptoError::RandomnessUnavailable)?;
-
-        Ok(Self::from_secret_bytes(secret))
+        let mut secret = Zeroizing::new([0u8; 32]);
+        getrandom::fill(&mut *secret).map_err(|_| CryptoError::RandomnessUnavailable)?;
+        Ok(Self::from_secret_bytes(*secret))
     }
 
     /// Construct a keypair from deterministic secret bytes.
@@ -98,6 +97,7 @@ impl Keypair {
     /// Primarily useful for reproducible tests and, later,
     /// secure wallet restoration.
     pub fn from_secret_bytes(secret: [u8; 32]) -> Self {
+        let secret = Zeroizing::new(secret);
         Self {
             signing_key: SigningKey::from_bytes(&secret),
         }
@@ -121,6 +121,20 @@ pub fn verify_hash(
     hash: &Hash256,
     signature: &SignatureBytes,
 ) -> Result<(), CryptoError> {
+    let verifying_key = checked_verifying_key(public_key)?;
+    let signature = DalekSignature::from_bytes(signature.as_bytes());
+
+    verifying_key
+        .verify_strict(hash.as_bytes(), &signature)
+        .map_err(|_| CryptoError::InvalidSignature)
+}
+
+/// Refuse malformed or weak Ed25519 verification keys.
+pub fn validate_public_key(public_key: &PublicKey) -> Result<(), CryptoError> {
+    checked_verifying_key(public_key).map(|_| ())
+}
+
+fn checked_verifying_key(public_key: &PublicKey) -> Result<VerifyingKey, CryptoError> {
     let verifying_key = VerifyingKey::from_bytes(public_key.as_bytes())
         .map_err(|_| CryptoError::InvalidPublicKey)?;
 
@@ -128,11 +142,7 @@ pub fn verify_hash(
         return Err(CryptoError::WeakPublicKey);
     }
 
-    let signature = DalekSignature::from_bytes(signature.as_bytes());
-
-    verifying_key
-        .verify_strict(hash.as_bytes(), &signature)
-        .map_err(|_| CryptoError::InvalidSignature)
+    Ok(verifying_key)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

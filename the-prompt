@@ -1,0 +1,77 @@
+# Continue Mirror V1.1
+
+Repository: https://github.com/Ahmed-Sobeih/mirror
+Development PR: https://github.com/Ahmed-Sobeih/mirror/pull/1
+Development branch: work/personhood-register-v0.1
+Updated 2026-11-30. Check the actual remote refs, latest PR checks and local
+changes before acting. Preserve main, existing data, wallets, selected network
+pins and the verified development history.
+
+## Current checkpoint
+
+Verified pre-GUI V1 baseline:
+a590a6484772144ff3eeefdc12af1a09373ee1f3.
+
+V1.1 GUI implementation source:
+127cd85187930989c1e1e36861e99d41f71535f7. The later documentation checkpoint
+records evidence and this handoff. The PR's exact-source CI and artifact
+record publication. The GUI package includes its own revision and SHA-256
+sidecar.
+
+V1.1 adds a Python standard-library loopback service, browser application,
+Windows WSL launcher, fixed invocations of the existing Rust tools,
+read-only Rust observation commands, and a pinned-operator private case
+summary. Current assignments, standing, grants, and accepted transactions
+come from the existing chain and registry. Preserve the V1 protocol,
+wallet format and on-disk node/registry formats.
+
+Chromium on Linux drove two real nodes, four encrypted wallets, a
+disposable network, registry activation, application, directional
+assignments, independent confirmations, a 10 MRY grant, a 5% adjustment,
+a precise transfer, both backup types, restore and restart. An independent
+fixture created by the old V1 tools verified prior on-disk network
+compatibility and read-only file checksums. The real founder network was
+outside the controlled test scope. The original three-node V1 demo and
+focused Rust tests also passed locally.
+
+## Read this first
+
+- AGENTS.md, CURRENT_STATUS.md, MIRROR_GUI_PLAN.md and MASTER_PLAN.md
+- docs/GUI_USER_GUIDE.md, docs/GUI_SECURITY.md and docs/GUI_ACHIEVEMENT.md
+- MIRROR_VISION.md, docs/DECISIONS.md and docs/EXPERIMENTAL_V1.md
+
+The founder uses Ubuntu WSL on Windows. Their Linux account is mirror.
+The reported existing network is ~/mirror-networks/personal-test, with
+selected node ports 7441 and 7442. The original CLI binaries were in
+~/.cargo/bin and backups were in ~/mirror-backups. The launcher uses the
+configured Ubuntu WSL account and runs package-owned binaries from the
+GUI's private runtime. The user's drive placement and V1 installation
+must be preserved. Earlier manual CLI results came from the founder.
+
+## Reproduce V1.1 evidence
+
+- cargo +1.98.0 build -p mirror-node --release --locked --bin mirror-v1 --bin mirror-wallet
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/test_boundaries.py
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/e2e.py --bin-dir target/release
+- PYTHONDONTWRITEBYTECODE=1 python3 gui/tests/compatibility.py --v1-bin-dir PATH_TO_V1_BINARIES
+- python3 tools/package_gui.py --out PATH_TO_NEW_PACKAGE_DIRECTORY
+- Preserve the existing Rust workflow gates in .github/workflows/rust.yml.
+
+The two browser suites use Playwright and Chromium. The runtime app uses
+Python 3.10+ without third-party Python or browser packages.
+
+## Exact next steps
+
+1. Verify the live PR head, the exact checkout tree used in CI, and the
+   package artifact's embedded revision and checksum.
+2. Run the user guide's Windows manual acceptance with a disposable
+   network. Exercise the extracted launcher from a drive-E path with
+   spaces, Windows localhost forwarding, shutdown and reopening.
+3. With separate approval, open the founder's existing stopped store at
+   ~/mirror-networks/personal-test. Compare pins, tips and balances against
+   the trusted CLI records before starting any node or accepting writes.
+
+Real device capture, matching accuracy, unaudited operation and the
+provisional additive monetary profile retain their V1 boundaries. Public
+payouts can still reveal standing by linkage. A wider pilot needs a
+separately approved plan. Do not force-push or merge PR #1 on this basis.

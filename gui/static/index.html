@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Mirror</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home"><span class="mark" aria-hidden="true"></span><span>Mirror</span></a>
+      <nav aria-label="Mirror workspace" id="nav">
+        <a href="#home" data-page="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
+        <a href="#wallet" data-page="wallet"><span class="nav-icon" aria-hidden="true">▱</span>Wallet</a>
+        <a href="#verification" data-page="verification"><span class="nav-icon" aria-hidden="true">◇</span>Ant’s Kiss</a>
+        <a href="#mining" data-page="mining"><span class="nav-icon" aria-hidden="true">⬡</span>Mining</a>
+        <a href="#network" data-page="network"><span class="nav-icon" aria-hidden="true">⌘</span>Network</a>
+        <a href="#settings" data-page="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</a>
+        <a href="#operator" data-page="operator" class="operator-nav"><span class="nav-icon" aria-hidden="true">◈</span>Operator</a>
+      </nav>
+      <div class="rail-footer"><span class="signal"></span>Local workspace<span class="version">V1.1</span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="workspace-label"><span class="path-mark" aria-hidden="true">◇</span> Workspace</div>
+        <div class="top-controls" id="controls"></div>
+      </header>
+      <main id="content" tabindex="-1">
+        <div class="page-heading"><h1>Mirror</h1></div>
+        <div class="empty">Opening your local workspace…</div>
+      </main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript in your local browser to use Mirror.</noscript>
+</body>
+</html>
