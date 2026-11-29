@@ -1,3 +1,4 @@
 //! Finite node components. The existing V1 executable remains a separate path.
 
-pub mod v2;
+#[cfg(target_os = "linux")]
+pub mod private_files;

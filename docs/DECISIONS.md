@@ -2,7 +2,38 @@
 
 These records supersede earlier brainstorming, not existing historical block bytes.
 
-## Accepted direction
+## Experimental V1 policy approved 2026-11-30
+
+The founder's MIRROR V1 brief supersedes the older policy below for the fresh
+experimental profile. Preserve historical chain bytes, storage and regressions.
+
+- The standard workflow uses the left little finger fingerprint, ECG and physical
+  Ant's Kiss supervision. Run one protected duplicate search across cities and
+  profiles. Keep alternatives pending for independent review when evidence is
+  missing or inconclusive.
+- Current confirmed unique humans determine the 0.2 MRY ordinary allowance per
+  person. Confirmed unique people count during suspension. Correcting a duplicate
+  may pause ordinary issuance and preserves balances, transfers and past supply.
+- Confirmations issue 10 MRY once each to the first 1,000 qualifying unique humans.
+  Founder terms are identical. Identity continuity and canonical replay preserve
+  entitlement; duplicate corrections do not recycle consumed slots or claw back
+  grants.
+- Use the [V1 plan's formula](../MIRROR_V1_PLAN.md) for the provisional additive
+  profile. Permanent additive versus absorbed treatment remains unresolved.
+- Use Excellent, Strong, Standard, Reduced, Low and Suspended standing. Apply
+  +10%, +5%, 0%, −5% or −10% to the applicable mining base. A first qualifying
+  suspension lasts three months. Each subsequent established error after return
+  increases the suspension by three months and triggers independent uniqueness
+  review. The provisions for scores, thresholds, periodic review, timing and
+  mining eligibility are experimental settings.
+- Follow a contradiction with three independent, blinded verifications of the
+  same claim. The provisional rule requires unanimity and leaves split cases
+  unresolved. A contradiction alone carries no penalty.
+
+The records below document decisions and checkpoints under their historical
+scope. The [vision](../MIRROR_VISION.md) preserves open longer-term questions.
+
+## Historical accepted direction
 
 1. No founder-specific allocation. The founder receives no extra funds or
    permanent administrative authority merely for founding Mirror.
@@ -2380,3 +2411,39 @@ pool lifecycle across chain changes; C2 still discards its owner after each call
 Retain all existing gates and test bodies. Verify exact implementation source,
 full local/CI evidence and published readbacks before the later nine-document
 checkpoint; verify checkpoint-head CI separately and refresh `the-prompt`.
+
+## Experimental V1 configuration and public validation design
+
+Use MCF2 profile 2 with an explicit, network-pinned Ed25519 registry operator
+public key. The signed configuration binds the seed order, matcher version, PoW
+target and rule version. Profile 2 refuses genesis test allocations. Bootstrap
+seed admissions are trusted physical verifications and use the same grant amount
+as later qualifying admissions. The registry operator and seed signing keys are
+distinct. Initial trusted witnesses may include the founder subject to the same
+grant and subsequent participant rules. Operator trust and rotation remain
+deployment and future protocol design assumptions.
+
+Profile 2 uses the V2 block, transfer, recovery and transport boundaries. Only
+profile 2 recognizes the new attested operation kinds. Validators check the
+private workflow's signed state commitments, monotonic operator sequence,
+exact parent, permanent identity IDs, count and grant transitions. The operator
+runs the private review and matching procedure. A canonical operator decision
+carries an opaque snapshot commitment. The protected state must retain
+snapshots of earlier branches for reorganization and recovery.
+
+One operator-signed permit per block binds a reward address and capped reward amount to
+the exact ordered operation set and parent. The base is 100,000 Nusa, fees are
+zero, and the reward is capped by remaining ordinary allowance. Validators can
+check the fixed bands and cap. They trust the operator to apply the proper band
+and restrict permits to an eligible human. Reward amounts can reveal standing information through public payout linkage. Suspended humans keep wallet access and
+their monetary population unit. The experiment pauses issuing them mining permits.
+Work can be found by any device acting for the authorized payee. It does not
+create further identities, grant claims or mining permits.
+
+The time used for the private experimental workflow is explicit monotonic
+seconds; a month means 30 days for suspension durations. The intended periodic
+review interval is 180 days. Three independent concordant follow-ups resolve
+a dispute. Correct and incorrect decisions apply +1 and −1 respectively to the
+earlier independently adjudicated verifier. Initial suspension begins at −3.
+After a suspension expires a new established error triggers the next suspension.
+For the experiment, standing bands away from standard start at ±1 and ±2.

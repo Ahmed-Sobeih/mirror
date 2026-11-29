@@ -1,5 +1,10 @@
 # Mirror
 
+The [experimental V1 plan](MIRROR_V1_PLAN.md) and [vision](MIRROR_VISION.md)
+record the founder's 2026-11-30 scope and policy. They supersede conflicting
+historical assumptions in this roadmap for the new experimental profile. See the
+[status](CURRENT_STATUS.md) for actual implementation and acceptance evidence.
+
 Mirror is a Rust development blockchain exploring human-based participation.
 **It is not a public mainnet, a deployed proof-of-humanity system, or real money.**
 

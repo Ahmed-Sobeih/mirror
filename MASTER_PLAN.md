@@ -1,5 +1,10 @@
 # Mirror master plan — blockchain to biometric enrollment readiness
 
+The [experimental V1 plan](MIRROR_V1_PLAN.md) and [vision](MIRROR_VISION.md)
+record the founder's 2026-11-30 scope and policy. They supersede conflicting
+historical assumptions in this roadmap for the new experimental profile. See the
+[status](CURRENT_STATUS.md) for actual implementation and acceptance evidence.
+
 Roadmap: **MIRROR-PLAN-001**. Planning deliverables complete.
 Latest implementation: **MIRROR-MB04C2-001 — finite local pool intake and inspection**.
 Acceptance and exact source/publication evidence are recorded in section 34.

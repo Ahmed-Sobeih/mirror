@@ -3,6 +3,7 @@ use core::fmt;
 use ed25519_dalek::{Signature as DalekSignature, Signer, SigningKey, VerifyingKey};
 
 use crate::Hash256;
+use zeroize::Zeroizing;
 
 pub const PUBLIC_KEY_LEN: usize = 32;
 pub const SIGNATURE_LEN: usize = 64;
@@ -86,11 +87,9 @@ pub struct Keypair {
 impl Keypair {
     /// Generate a new keypair using the operating system CSPRNG.
     pub fn generate() -> Result<Self, CryptoError> {
-        let mut secret = [0u8; 32];
-
-        getrandom::fill(&mut secret).map_err(|_| CryptoError::RandomnessUnavailable)?;
-
-        Ok(Self::from_secret_bytes(secret))
+        let mut secret = Zeroizing::new([0u8; 32]);
+        getrandom::fill(&mut *secret).map_err(|_| CryptoError::RandomnessUnavailable)?;
+        Ok(Self::from_secret_bytes(*secret))
     }
 
     /// Construct a keypair from deterministic secret bytes.
@@ -98,6 +97,7 @@ impl Keypair {
     /// Primarily useful for reproducible tests and, later,
     /// secure wallet restoration.
     pub fn from_secret_bytes(secret: [u8; 32]) -> Self {
+        let secret = Zeroizing::new(secret);
         Self {
             signing_key: SigningKey::from_bytes(&secret),
         }

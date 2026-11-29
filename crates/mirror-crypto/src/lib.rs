@@ -109,6 +109,7 @@ mod tests {
 }
 
 pub mod signature;
+pub mod wallet;
 
 pub use signature::{
     CryptoError, Keypair, PUBLIC_KEY_LEN, PublicKey, SIGNATURE_LEN, SignatureBytes, verify_hash,
