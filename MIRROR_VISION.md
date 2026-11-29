@@ -28,6 +28,13 @@ for the same 10 MRY grant. Ordinary allowance follows current verified unique
 population at 0.2 MRY each. The isolated experiment uses provisional additive
 accounting. See the [build and acceptance plan](MIRROR_V1_PLAN.md).
 
+## V1.1 local access
+
+A lightweight browser app and Windows WSL launcher make the wallet, node,
+Ant’s Kiss, and registry workflows available through graphical controls.
+The underlying experimental trust model and V1 formats still govern each
+action. [GUI plan](MIRROR_GUI_PLAN.md)
+
 ## Governance now
 
 Use a community discussion room to propose changes. Record each proposal with

@@ -165,6 +165,17 @@ impl Registry {
         self.load(chain)?.inbox(request.signer())
     }
 
+    pub fn overview(
+        &self,
+        chain: &ChainV2,
+        operator: &Keypair,
+    ) -> RegistryResult<serde_json::Value> {
+        if chain.config().experimental_operator() != Some(operator.public_key()) {
+            return Err("wallet is not the pinned experimental operator".into());
+        }
+        Ok(self.load(chain)?.overview())
+    }
+
     fn verify_mining_request(
         &self,
         chain: &ChainV2,

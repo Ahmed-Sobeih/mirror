@@ -1,4 +1,6 @@
 #[cfg(target_os = "linux")]
+mod observation;
+#[cfg(target_os = "linux")]
 mod operator;
 #[cfg(target_os = "linux")]
 mod verification;

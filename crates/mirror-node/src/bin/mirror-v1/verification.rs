@@ -17,6 +17,7 @@ const USAGE: &str = "\
 mirror-v1 verify sign PEER CONFIG_PIN GENESIS_PIN WALLET REQUEST_JSON OUT < password
 mirror-v1 verify init PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET realtime|controlled TIME SEEDS_JSON OUT [PERIODIC_DAYS] < password
 mirror-v1 verify apply PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET TIME SIGNED_MINE OUT [SIGNED_REQUEST...] < password
+mirror-v1 verify overview PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET OUT < password
 mirror-v1 verify inbox PEER CONFIG_PIN GENESIS_PIN REGISTRY SIGNED_INBOX OUT
 mirror-v1 verify authorize PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET TIME SIGNED_MINE OUT [TRANSFERS] < password
 Use 'now' for real time. Numeric seconds require a controlled registry.";
@@ -77,6 +78,12 @@ pub fn run(arguments: &[String]) -> CommandResult<()> {
                 output,
                 &registry.apply(chain, &key, time, &requests, &miner)?,
             )?;
+        }
+        ("overview", [directory, wallet, output]) => {
+            let registry = Registry::open(Path::new(directory))?;
+            let key = open_wallet(Path::new(wallet), &private_files::password()?)?;
+            let overview = registry.overview(chain, &key)?;
+            private_files::create(Path::new(output), &serde_json::to_vec(&overview)?)?;
         }
         ("inbox", [directory, request, output]) => {
             let registry = Registry::open(Path::new(directory))?;

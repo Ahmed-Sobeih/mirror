@@ -1,5 +1,11 @@
 # Mirror master plan — blockchain to biometric enrollment readiness
 
+[Mirror V1.1](MIRROR_GUI_PLAN.md) adds the local graphical operator and
+participant workflows around the existing experimental V1 protocol. Its
+[achievement report](docs/GUI_ACHIEVEMENT.md) links software and deployment
+evidence. Review the [user guide](docs/GUI_USER_GUIDE.md) for Windows WSL
+acceptance and installation.
+
 The [experimental V1 plan](MIRROR_V1_PLAN.md) and [vision](MIRROR_VISION.md)
 record the founder's 2026-11-30 scope and policy. They supersede conflicting
 historical assumptions in this roadmap for the new experimental profile. See the

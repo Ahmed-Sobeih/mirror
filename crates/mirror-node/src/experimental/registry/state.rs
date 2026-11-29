@@ -326,10 +326,29 @@ impl PrivateState {
             "points": person.points,
             "suspensions": person.suspensions,
             "suspended_until": person.suspended_until,
+            "observed_at": self.now,
+            "next_periodic_at": (person.status == Status::Confirmed).then(|| person.last_verified.saturating_add(self.period_seconds)),
+            "mining_eligible": person.eligible(self.now),
+            "reward_basis_points": person.eligible(self.now).then(|| person.band()),
             "suspension_review_pending": person.suspension_review,
             "assignments": assignments,
             "cases": cases,
         }))
+    }
+
+    pub(super) fn overview(&self) -> serde_json::Value {
+        let pending: Vec<_> = self.cases.iter().filter(|case| case.outcome.is_none())
+            .map(|case| {
+                let assigned = case.assignments.iter().filter(|item| !item.cancelled).count();
+                serde_json::json!({
+                    "case": mirror_crypto::Hash256::from_bytes(case.id).to_hex(),
+                    "purpose": case.purpose,
+                    "insufficient": assigned < case.target,
+                    "unresolved": case.split,
+                    "outstanding": case.assignments.iter().filter(|item| !item.cancelled && item.answer.is_none()).count(),
+                })
+            }).collect();
+        serde_json::json!({"pending": pending})
     }
 
     pub(super) fn apply(

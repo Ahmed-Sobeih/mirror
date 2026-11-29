@@ -36,6 +36,9 @@ mirror-v1 genesis NETWORK_DIR CONFIG_FILE CONFIG_PIN SEED_PROOF [SEED_PROOF...]
 mirror-v1 init DATA NETWORK_DIR CONFIG_PIN GENESIS_PIN
 mirror-v1 run DATA CONFIG_PIN GENESIS_PIN LISTEN [PEER...]
 mirror-v1 query PEER CONFIG_PIN GENESIS_PIN [ADDRESS]
+mirror-v1 bundle NETWORK_DIR
+mirror-v1 observe PEER CONFIG_PIN GENESIS_PIN ADDRESS_OR_DASH [SIGNED_BYTE_HASH...]
+mirror-v1 observe-stopped DATA CONFIG_PIN GENESIS_PIN ADDRESS_OR_DASH [SIGNED_BYTE_HASH...]
 mirror-v1 inspect DATA CONFIG_PIN GENESIS_PIN [ADDRESS]
 mirror-v1 submit DATA SIGNED_BATCH
 mirror-v1 recover DATA CONFIG_PIN GENESIS_PIN complete|retain-old
@@ -123,22 +126,23 @@ pub fn run() -> CommandResult<()> {
             let received = network::receive(peer.parse()?, identity(config, genesis)?)?;
             show(received.chain(), address.first().map(|text| text.as_str()))?;
         }
+        [command, directory] if command == "bundle" => {
+            super::observation::bundle(Path::new(directory))?;
+        }
+        [command, peer, config, genesis, address, hashes @ ..] if command == "observe" => {
+            super::observation::peer(peer, config, genesis, address, hashes)?;
+        }
+        [command, data, config, genesis, address, hashes @ ..] if command == "observe-stopped" => {
+            inspect(Path::new(data), identity(config, genesis)?, |chain| {
+                super::observation::show(chain, address, hashes)
+            })?;
+        }
         [command, data, config, genesis, address @ ..]
             if command == "inspect" && address.len() <= 1 =>
         {
-            let pin = identity(config, genesis)?;
-            let data = Path::new(data);
-            let (control, store_path) = (data.join("control"), data.join("store"));
-            match NodeControlV2::status(control, &store_path, pin)? {
-                NodeStatusV2::Missing => return Err("node has no initialized control".into()),
-                NodeStatusV2::RecoveryRequired { .. } => {
-                    return Err("node requires explicit recover".into());
-                }
-                NodeStatusV2::Clean { checkpoint } => {
-                    let store = ReplacementStoreV2::inspect(store_path, pin, checkpoint)?;
-                    show(store.chain()?, address.first().map(|text| text.as_str()))?;
-                }
-            }
+            inspect(Path::new(data), identity(config, genesis)?, |chain| {
+                show(chain, address.first().map(|text| text.as_str()))
+            })?;
         }
         [command, data, source] if command == "submit" => {
             let data = Path::new(data);
@@ -199,6 +203,21 @@ pub fn run() -> CommandResult<()> {
         _ => return Err(USAGE.into()),
     }
     Ok(())
+}
+
+fn inspect(
+    data: &Path,
+    pin: ManifestIdentityV2,
+    show: impl FnOnce(&ChainV2) -> CommandResult<()>,
+) -> CommandResult<()> {
+    let (control, store) = (data.join("control"), data.join("store"));
+    match NodeControlV2::status(control, &store, pin)? {
+        NodeStatusV2::Missing => Err("node has no initialized control".into()),
+        NodeStatusV2::RecoveryRequired { .. } => Err("node requires explicit recover".into()),
+        NodeStatusV2::Clean { checkpoint } => {
+            show(ReplacementStoreV2::inspect(store, pin, checkpoint)?.chain()?)
+        }
+    }
 }
 
 fn selected_config(source: &str, expected: &str) -> CommandResult<ConfigV2> {

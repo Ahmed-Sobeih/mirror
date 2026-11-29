@@ -8,6 +8,18 @@ historical assumptions in this roadmap for the new experimental profile. See the
 Mirror is a Rust development blockchain exploring human-based participation.
 **It is not a public mainnet, a deployed proof-of-humanity system, or real money.**
 
+## Mirror V1.1 GUI
+
+The local graphical app opens existing V1 networks, manages encrypted wallets,
+runs nodes, and operates Ant’s Kiss and batch authorization. On Windows, extract
+the package and double-click **Launch Mirror.cmd**. The Rust tools run in Ubuntu
+WSL and the interface opens in your local browser.
+
+[Installation and user guide](docs/GUI_USER_GUIDE.md) ·
+[Architecture and privacy](docs/GUI_SECURITY.md) ·
+[Achievement report](docs/GUI_ACHIEVEMENT.md) ·
+[GUI plan](MIRROR_GUI_PLAN.md)
+
 ## Experimental V1
 
 Build and run the Linux node, wallet, and protected enrollment demonstration
