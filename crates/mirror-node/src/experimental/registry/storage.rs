@@ -78,6 +78,7 @@ impl Registry {
         mode: ClockMode,
         time: &str,
         captures: Vec<BootstrapCapture>,
+        periodic_days: u16,
     ) -> RegistryResult<Vec<SignedOperationV2>> {
         if checkpoint(chain)? != ZERO {
             return Err("the selected branch already has a private registry checkpoint".into());
@@ -89,7 +90,7 @@ impl Registry {
                 return Err("explicit time requires a controlled registry".into());
             }
         };
-        let state = PrivateState::bootstrap(chain, mode, now, captures)?;
+        let state = PrivateState::bootstrap(chain, mode, now, captures, periodic_days)?;
         self.checkpoint_batch(chain, operator, state, None, None, &[])
     }
 

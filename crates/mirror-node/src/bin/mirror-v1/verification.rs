@@ -4,7 +4,9 @@ use mirror_core::v2::SignedOperationV2;
 use mirror_node::{
     experimental::{
         CommandResult, batch, network, open_wallet,
-        registry::{BootstrapCapture, ClockMode, Registry, Request, SignedRequest},
+        registry::{
+            BootstrapCapture, ClockMode, DEFAULT_PERIOD_DAYS, Registry, Request, SignedRequest,
+        },
     },
     private_files,
 };
@@ -13,7 +15,7 @@ use super::operator::identity;
 
 const USAGE: &str = "\
 mirror-v1 verify sign PEER CONFIG_PIN GENESIS_PIN WALLET REQUEST_JSON OUT < password
-mirror-v1 verify init PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET realtime|controlled TIME SEEDS_JSON OUT < password
+mirror-v1 verify init PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET realtime|controlled TIME SEEDS_JSON OUT [PERIODIC_DAYS] < password
 mirror-v1 verify apply PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET TIME SIGNED_MINE OUT [SIGNED_REQUEST...] < password
 mirror-v1 verify inbox PEER CONFIG_PIN GENESIS_PIN REGISTRY SIGNED_INBOX OUT
 mirror-v1 verify authorize PEER CONFIG_PIN GENESIS_PIN REGISTRY OPERATOR_WALLET TIME SIGNED_MINE OUT [TRANSFERS] < password
@@ -36,11 +38,17 @@ pub fn run(arguments: &[String]) -> CommandResult<()> {
             let signed = SignedRequest::sign(chain, request, &signer)?;
             private_files::create(Path::new(output), &serde_json::to_vec(&signed)?)?;
         }
-        ("init", [directory, wallet, mode, time, input, output]) => {
+        ("init", [directory, wallet, mode, time, input, output, period @ ..])
+            if period.len() <= 1 =>
+        {
             let clock = match mode.as_str() {
                 "realtime" => ClockMode::Realtime,
                 "controlled" => ClockMode::Controlled,
                 _ => return Err(USAGE.into()),
+            };
+            let period = match period.first() {
+                Some(days) => days.parse()?,
+                None => DEFAULT_PERIOD_DAYS,
             };
             let captures: Vec<BootstrapCapture> = Registry::read_input(Path::new(input))?;
             let key = open_wallet(Path::new(wallet), &private_files::password()?)?;
@@ -52,7 +60,7 @@ pub fn run(arguments: &[String]) -> CommandResult<()> {
             };
             write_batch(
                 output,
-                &registry.initialize(chain, &key, clock, time, captures)?,
+                &registry.initialize(chain, &key, clock, time, captures, period)?,
             )?;
         }
         ("apply", [directory, wallet, time, mining_request, output, paths @ ..])

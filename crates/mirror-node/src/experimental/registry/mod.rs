@@ -6,7 +6,7 @@ mod storage;
 
 pub use capture::{Capture, Ecg, Finger, Fingerprint};
 pub use request::{Accommodation, Answer, Request, SignedRequest};
-pub use state::{BootstrapCapture, ClockMode, PrivateState, check_bootstrap};
+pub use state::{BootstrapCapture, ClockMode, DEFAULT_PERIOD_DAYS, PrivateState, check_bootstrap};
 pub use storage::Registry;
 
 use mirror_crypto::{Hash256, PublicKey};

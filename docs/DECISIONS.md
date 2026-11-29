@@ -2444,7 +2444,7 @@ See the [operator guide](EXPERIMENTAL_V1.md) and [encoding contract](EXPERIMENTA
 
 The time used for the private experimental workflow is explicit monotonic
 seconds; a month means 30 days for suspension durations. The intended periodic
-review interval is 180 days. Three independent concordant follow-ups resolve
+review interval is 180 days by default and is configurable in the initial private checkpoint. Three independent concordant follow-ups resolve
 a dispute. Correct and incorrect decisions apply +1 and −1 respectively to the
 earlier independently adjudicated verifier. Initial suspension begins at −3.
 After a suspension expires a new established error triggers the next suspension.

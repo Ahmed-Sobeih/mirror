@@ -131,7 +131,7 @@ private delivery channel.
 1. Reuse the protected JSON array of supervised seed captures from network
    configuration. It has one object per seed with `seed_index`, `city`, and
    `capture`. Run `verify init PEER CONFIG_PIN GENESIS_PIN REGISTRY
-   OPERATOR_WALLET realtime now SEEDS_JSON BATCH` and submit the authorized
+   OPERATOR_WALLET realtime now SEEDS_JSON BATCH [PERIODIC_DAYS]` and submit the authorized
    batch. Use `controlled SECONDS` on a disposable test network to advance time
    without waiting months. The selected private registry cannot accept numeric
    time in realtime mode.
@@ -161,7 +161,8 @@ private delivery channel.
 5. The operator runs `verify apply` with no participant mutations to schedule
    due reviews. An applicant without eligible independent people in their city
    stays pending. The operator can schedule this command on a cadence suitable
-   for the controlled network. The default re-verification interval is 180
+   for the controlled network. The initial private checkpoint binds a
+   configurable re-verification interval of 1–3,650 days. The default is 180
    days and an unanswered assignment expires after 30 days.
 6. A confirmed participant can rotate to a new key with `rotate_key` and the
    new key's signed `accept_key`, both at the same private checkpoint. Use
@@ -227,7 +228,8 @@ a distinct human at the recorded observation. An independent second reviewer
 addresses that same claim. For a disagreement or suspected duplicate, the
 operator obtains three distinct further reviewers. They exclude the subject and
 the earlier verifiers. Assignments use OS randomness among eligible people in
-the same city with a preference against recent repeated or reciprocal pairings.
+the same city, exclude concurrent reciprocal assignments, and prefer new
+pairings when independent reviewers are available.
 Follow-ups see the relevant observations under operator supervision and do not
 see prior answers. A split or inconclusive panel leaves the case unresolved and
 schedules an additional independent group when available.

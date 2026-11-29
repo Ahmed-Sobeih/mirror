@@ -8,7 +8,11 @@ use super::{
 };
 
 const DAY: u64 = 86_400;
-const PERIODIC: u64 = 180 * DAY;
+pub const DEFAULT_PERIOD_DAYS: u16 = 180;
+
+fn default_period_seconds() -> u64 {
+    u64::from(DEFAULT_PERIOD_DAYS) * DAY
+}
 const MONTH: u64 = 30 * DAY;
 const ASSIGNMENT_LIFETIME: u64 = 30 * DAY;
 const MAX_PEOPLE: usize = 2_048;
@@ -174,6 +178,8 @@ pub(super) enum Effect {
 pub struct PrivateState {
     clock: ClockMode,
     now: u64,
+    #[serde(default = "default_period_seconds")]
+    period_seconds: u64,
     people: Vec<Person>,
     cases: Vec<Case>,
 }
@@ -184,12 +190,17 @@ impl PrivateState {
         mode: ClockMode,
         now: u64,
         captures: Vec<BootstrapCapture>,
+        periodic_days: u16,
     ) -> RegistryResult<Self> {
         let seeds = chain.manifest().bootstrap().seeds();
         check_bootstrap(&captures, seeds.len())?;
+        if !(1..=3_650).contains(&periodic_days) {
+            return Err("periodic review interval must be 1 to 3650 days".into());
+        }
         let mut state = Self {
             clock: mode,
             now,
+            period_seconds: u64::from(periodic_days) * DAY,
             people: Vec::new(),
             cases: Vec::new(),
         };
@@ -414,7 +425,9 @@ impl PrivateState {
                 }
                 Status::Pending if person.capture.is_none() => Some(Purpose::Enrollment),
                 Status::Confirmed if person.suspension_review => Some(Purpose::Suspension),
-                Status::Confirmed if self.now.saturating_sub(person.last_verified) >= PERIODIC => {
+                Status::Confirmed
+                    if self.now.saturating_sub(person.last_verified) >= self.period_seconds =>
+                {
                     Some(Purpose::Periodic)
                 }
                 _ => None,
@@ -429,7 +442,8 @@ impl PrivateState {
                             Purpose::Suspension => case.suspension_index == person.suspensions,
                             Purpose::Periodic => {
                                 case.outcome.is_none()
-                                    || case.created >= person.last_verified.saturating_add(PERIODIC)
+                                    || case.created
+                                        >= person.last_verified.saturating_add(self.period_seconds)
                             }
                             _ => true,
                         }
@@ -478,6 +492,7 @@ impl PrivateState {
                         person.id != subject
                             && person.eligible(self.now)
                             && &person.city == region
+                            && !self.has_pending_reciprocal(subject, person.id)
                             && !case
                                 .assignments
                                 .iter()
@@ -510,6 +525,16 @@ impl PrivateState {
             }
         }
         Ok(())
+    }
+
+    fn has_pending_reciprocal(&self, subject: Id, verifier: Id) -> bool {
+        self.cases.iter().any(|case| {
+            case.subject == verifier
+                && case.outcome.is_none()
+                && case.assignments.iter().any(|item| {
+                    item.verifier == subject && item.answer.is_none() && !item.cancelled
+                })
+        })
     }
 
     fn recent_pair(&self, first: Id, second: Id) -> bool {

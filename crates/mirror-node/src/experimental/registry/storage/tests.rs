@@ -44,6 +44,7 @@ fn private_snapshot_returns_to_the_selected_branch_after_reopen_and_reorg() {
                 city: "origin".into(),
                 capture,
             }],
+            super::super::DEFAULT_PERIOD_DAYS,
         )
         .unwrap();
     mine(&mut chain, &first);

@@ -15,6 +15,7 @@ fn state() -> PrivateState {
     PrivateState {
         clock: ClockMode::Controlled,
         now: 1,
+        period_seconds: default_period_seconds(),
         people,
         cases: Vec::new(),
     }
@@ -165,4 +166,19 @@ fn capture_uncertainty_and_global_matching_ignore_city() {
         state.match_capture(person(1), &missing),
         Match::Inconclusive
     ));
+}
+
+#[test]
+fn configured_period_schedules_one_direction_of_a_pending_pair() {
+    let mut state = state();
+    state.period_seconds = DAY;
+    state.people.truncate(2);
+    state.now = DAY;
+    state.schedule().unwrap();
+    assert!(state.cases.is_empty());
+    state.now += 1;
+    state.schedule().unwrap();
+    assert_eq!(state.cases.len(), 2);
+    assert_eq!(state.cases[0].assignments[0].verifier, person(2));
+    assert!(state.cases[1].assignments.is_empty());
 }

@@ -243,7 +243,7 @@ def demonstrate_identity(root, node, wallet, command, password, peer, pins, quer
 
     seeds = root / "seeds.json"
     authorized = path("batch")
-    verify("init", "registry", "operator.wallet", "controlled", timepoint, seeds, authorized)
+    verify("init", "registry", "operator.wallet", "controlled", timepoint, seeds, authorized, 30)
     submit(authorized)
 
     participants = ["seed.wallet", "second-seed.wallet"]
@@ -396,7 +396,7 @@ def demonstrate_identity(root, node, wallet, command, password, peer, pins, quer
     apply(*(vote(credential, assignment, "supports") for credential, assignment in remaining))
     assert inbox(accommodation)["enrollment_note"] == "accommodation_possible_duplicate"
 
-    timepoint += 181 * 86_400
+    timepoint += 31 * 86_400
     applied = apply()
     saved = inbox(participants[1])
     assert any(case["purpose"] == "periodic" for case in saved["cases"])
